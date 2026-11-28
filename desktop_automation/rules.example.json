@@ -1,0 +1,12 @@
+{
+  "interval": 1.0,
+  "confidence": 0.85,
+  "steps": [
+    {"name": "Wait for app to load", "action": "wait", "seconds": 3},
+    {"name": "Click Open button", "template": "templates/open_button.png", "action": "click", "timeout": 20},
+    {"name": "Type path", "template": "templates/path_box.png", "action": "click"},
+    {"name": "Enter text", "action": "type", "text": "C:\\Reports\\today.txt"},
+    {"name": "Confirm", "action": "key", "key": "enter"},
+    {"name": "Finish when OK appears", "template": "templates/done.png", "action": "stop", "timeout": 60}
+  ]
+}
