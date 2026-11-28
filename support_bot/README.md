@@ -1,8 +1,12 @@
-# Python AI support bot
+# Python support bot (no API key)
 
-Answers support questions using your own FAQ (`faq.txt`) and the Claude API (`claude-haiku-5-5`).
+Answers support questions from your own FAQ (`faq.txt`) using Claude Code, which runs on your Claude account (Pro plan), not an API key.
 
-1. `pip install -r requirements.txt`
-2. Set `ANTHROPIC_API_KEY` (get it from the Anthropic Console; API billing is separate from the $20 chat plan).
+1. Install Claude Code: `npm install -g @anthropic-ai/claude-code`
+2. Run `claude` once and sign in with your Claude account.
 3. Edit `faq.txt` with your real answers.
 4. Run `python support_bot.py`, or `python support_bot.py "your question"`.
+
+Notes:
+- Usage counts against your Pro plan limits, so this suits moderate volume.
+- Check Anthropic's terms before offering this to customers, since the plan is meant for personal use.

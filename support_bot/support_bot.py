@@ -1,56 +1,47 @@
-"""Simple AI support bot: answers questions using your FAQ file via the Claude API.
+"""Simple support bot: answers questions from your FAQ using Claude Code (no API key).
 
-Setup:
-    pip install -r requirements.txt
-    set ANTHROPIC_API_KEY=your_key        (Windows)
-    export ANTHROPIC_API_KEY=your_key     (Linux/macOS)
+Setup (once):
+    1. Install Claude Code: npm install -g @anthropic-ai/claude-code
+    2. Log in with your Claude account: run `claude` once and sign in.
 
 Run:
-    python support_bot.py                 (interactive chat)
-    python support_bot.py "How do I reset my password?"   (single question)
+    python support_bot.py                                  (interactive chat)
+    python support_bot.py "How do I reset my password?"    (single question)
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
-import anthropic
-
-MODEL = "claude-haiku-5-5"
 FAQ_PATH = Path(__file__).with_name("faq.txt")
-MAX_TOKENS = 500
 
-SYSTEM_RULES = (
+RULES = (
     "You are a customer support assistant. Answer ONLY using the support "
     "knowledge below. If the answer is not there, say you don't know and "
-    "suggest contacting a human agent. Keep answers short and friendly.\n\n"
-    "SUPPORT KNOWLEDGE:\n"
+    "suggest contacting a human agent. Keep answers short and friendly. "
+    "Do not use any tools.\n\n"
 )
 
 
-def load_faq() -> str:
-    return FAQ_PATH.read_text(encoding="utf-8")
-
-
-def ask(client: anthropic.Anthropic, faq: str, question: str) -> str:
-    response = client.messages.create(
-        model=MODEL,
-        max_tokens=MAX_TOKENS,
-        # The FAQ is marked for caching, so repeated questions cost less.
-        system=[
-            {"type": "text", "text": SYSTEM_RULES},
-            {"type": "text", "text": faq, "cache_control": {"type": "ephemeral"}},
-        ],
-        messages=[{"role": "user", "content": question}],
+def ask(faq: str, question: str) -> str:
+    prompt = f"{RULES}SUPPORT KNOWLEDGE:\n{faq}\n\nCUSTOMER QUESTION: {question}"
+    result = subprocess.run(
+        ["claude", "-p", prompt],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
     )
-    return "".join(block.text for block in response.content if block.type == "text")
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "claude command failed")
+    return result.stdout.strip()
 
 
 def main() -> None:
-    client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
-    faq = load_faq()
+    faq = FAQ_PATH.read_text(encoding="utf-8")
 
     if len(sys.argv) > 1:
-        print(ask(client, faq, " ".join(sys.argv[1:])))
+        print(ask(faq, " ".join(sys.argv[1:])))
         return
 
     print("Support bot ready. Type 'exit' to quit.")
@@ -58,9 +49,8 @@ def main() -> None:
         question = input("\nYou: ").strip()
         if question.lower() in {"exit", "quit"}:
             break
-        if not question:
-            continue
-        print("Bot:", ask(client, faq, question))
+        if question:
+            print("Bot:", ask(faq, question))
 
 
 if __name__ == "__main__":
