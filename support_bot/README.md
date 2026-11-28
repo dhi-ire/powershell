@@ -1,12 +1,18 @@
-# Python support bot (no API key)
+# Support bot (no API key, typed or voice)
 
-Answers support questions from your own FAQ (`faq.txt`) using Claude Code, which runs on your Claude account (Pro plan), not an API key.
+Answers questions from `faq.txt` using Claude Code on your Claude account.
 
-1. Install Claude Code: `npm install -g @anthropic-ai/claude-code`
-2. Run `claude` once and sign in with your Claude account.
-3. Edit `faq.txt` with your real answers.
-4. Run `python support_bot.py`, or `python support_bot.py "your question"`.
+## Setup
+1. `npm install -g @anthropic-ai/claude-code`
+2. Run `claude` once and sign in.
+3. For voice only: `pip install -r requirements.txt`
+   - PyAudio on Windows: `pip install pipwin` then `pipwin install pyaudio` if the normal install fails.
+4. Edit `faq.txt` with your real answers.
 
-Notes:
-- Usage counts against your Pro plan limits, so this suits moderate volume.
-- Check Anthropic's terms before offering this to customers, since the plan is meant for personal use.
+## Run
+- Typed: `python support_bot.py`
+- Voice (speak question, bot answers out loud): `python support_bot.py --voice`
+- One question: `python support_bot.py "your question"`
+
+Voice recognition uses Google's free speech service, so it needs internet.
+Check Anthropic's terms before giving this bot to customers.
