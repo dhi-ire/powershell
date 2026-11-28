@@ -1,0 +1,35 @@
+# Example company file. Copy this file to companies/<company_id>.yaml and edit it.
+# The file name must match company_id. Never put real passwords or tokens here.
+# Only write the NAME of the environment variable that holds each secret.
+
+company_id: example
+display_name: "Example Company"
+default_language: en
+timezone: Asia/Kathmandu
+
+whatsapp:
+  business_phone_number: "+10000000000"      # PLACEHOLDER - ask the owner for the real number
+  phone_number_id_env: EXAMPLE_WA_PHONE_NUMBER_ID
+  access_token_env: EXAMPLE_WA_ACCESS_TOKEN
+  verify_token_env: EXAMPLE_WA_VERIFY_TOKEN
+
+asterisk:
+  ari_url: http://asterisk:8088/ari
+  ari_user_env: EXAMPLE_ARI_USER
+  ari_password_env: EXAMPLE_ARI_PASSWORD
+
+human_handover_key: "0"
+
+business_hours:
+  mon: { open: "10:00", close: "17:00" }
+  tue: { open: "10:00", close: "17:00" }
+  wed: { open: "10:00", close: "17:00" }
+  thu: { open: "10:00", close: "17:00" }
+  fri: { open: "10:00", close: "17:00" }
+
+holidays:
+  - "2026-12-25"
+
+after_hours_message:
+  en: "We are closed now. Our office opens tomorrow at 10 AM."
+  ne: "हामी अहिले बन्द छौं। कार्यालय भोलि बिहान १० बजे खुल्छ।"

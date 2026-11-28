@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cognix.local/schemas/company.schema.json",
+  "title": "Company settings",
+  "description": "One file per company in companies/<company_id>.yaml. Secrets are NEVER written here; only the NAMES of environment variables that hold them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["company_id", "display_name", "default_language", "timezone", "whatsapp", "asterisk"],
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,39}$",
+      "description": "Short lowercase id, e.g. 'acme'. Must match the file name."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Name shown on screens, e.g. 'Acme Trading'."
+    },
+    "default_language": {
+      "type": "string",
+      "enum": ["en", "ne"],
+      "description": "en = English, ne = Nepali."
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 3,
+      "description": "IANA timezone, e.g. 'Asia/Kathmandu'."
+    },
+    "whatsapp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["business_phone_number", "phone_number_id_env", "access_token_env", "verify_token_env"],
+      "properties": {
+        "business_phone_number": {
+          "type": "string",
+          "pattern": "^\\+[0-9]{8,15}$",
+          "description": "WhatsApp Business number in international format, e.g. +9779800000000."
+        },
+        "phone_number_id_env": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "access_token_env": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "verify_token_env": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+      }
+    },
+    "asterisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ari_url", "ari_user_env", "ari_password_env"],
+      "properties": {
+        "ari_url": { "type": "string", "format": "uri", "description": "Example: http://asterisk:8088/ari" },
+        "ari_user_env": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "ari_password_env": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+      }
+    },
+    "human_handover_key": {
+      "type": "string",
+      "enum": ["0"],
+      "default": "0",
+      "description": "Key a caller presses to reach a person. Fixed to 0 by the spec."
+    },
+    "business_hours": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Opening times per weekday. Days left out are closed.",
+      "properties": {
+        "mon": { "$ref": "#/$defs/timeRange" },
+        "tue": { "$ref": "#/$defs/timeRange" },
+        "wed": { "$ref": "#/$defs/timeRange" },
+        "thu": { "$ref": "#/$defs/timeRange" },
+        "fri": { "$ref": "#/$defs/timeRange" },
+        "sat": { "$ref": "#/$defs/timeRange" },
+        "sun": { "$ref": "#/$defs/timeRange" }
+      }
+    },
+    "holidays": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+      "uniqueItems": true,
+      "description": "Closed dates, YYYY-MM-DD."
+    },
+    "after_hours_message": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "maxLength": 500 },
+        "ne": { "type": "string", "maxLength": 500 }
+      }
+    }
+  },
+  "$defs": {
+    "timeRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open", "close"],
+      "properties": {
+        "open": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "close": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+      }
+    }
+  }
+}
